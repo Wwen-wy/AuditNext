@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AuditCare Workplace Lab</title>
+<style>
+:root{--ink:#183a43;--gold:#b69a65;--paper:#f5f2e9;--muted:#647875;--line:#dce0d8;--teal:#285760}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.65 system-ui,'Microsoft YaHei',sans-serif}
+header{background:#183a43;color:white;display:flex;align-items:center;gap:18px;padding:15px 24px;flex-wrap:wrap;box-shadow:0 10px 30px rgba(24,58,67,.18)}
+header strong{font:bold 27px Georgia}
+header small{color:#d6bc87;letter-spacing:.14em}
+header a{margin-left:auto;color:#d9e8e3;text-decoration:none}
+main{max-width:1480px;margin:auto;padding:22px}
+h1,h2,h3,p{margin:0 0 10px} h1{font-size:clamp(25px,3vw,40px);line-height:1.2} h2{font-size:20px} h3{font-size:15px}
+.eyebrow{font-size:10px;letter-spacing:.17em;color:#93753d;font-weight:bold}
+.intro{display:flex;justify-content:space-between;gap:12px;align-items:end;margin-bottom:18px}.intro p{color:var(--muted);margin:0}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr) 280px;gap:12px}
+.panel{background:#fffefa;border:1px solid var(--line);border-radius:18px;padding:16px;min-width:0;box-shadow:0 8px 24px rgba(24,58,67,.06)}
+.stage{padding:0;overflow:hidden;position:relative;background:#e8ebe2}
+.stage::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.18),transparent 16%,transparent 82%,rgba(24,58,67,.05));pointer-events:none;z-index:3}
+.stagehead{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;gap:10px;flex-wrap:wrap;background:#fffefa}.stagehead p{margin:0}
+.controls{display:flex;gap:5px;flex-wrap:wrap}
+button,select,a.action{font:inherit;border:1px solid #c9d3cb;border-radius:8px;padding:8px 10px;background:#fffefa;color:var(--ink);cursor:pointer;text-decoration:none;transition:.18s ease}
+button:hover,a.action:hover{background:#e5ece4;transform:translateY(-1px)}
+button[aria-pressed=true],.primary{background:#285760;color:white;border-color:#285760}
+button:focus-visible,select:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid #b69a65;outline-offset:2px}
+select{width:100%;margin:5px 0 15px}
+canvas{display:block;width:100%;height:clamp(420px,49vw,690px);touch-action:none;cursor:grab;background:linear-gradient(180deg,#eef1ea 0%,#d9e2d7 100%)}
+canvas:active{cursor:grabbing}
+.stagefoot{padding:12px 16px;background:#fffefa;color:var(--muted);font-size:12px;position:relative;z-index:4}
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.zones button{text-align:left;font-size:12px}
+.schedule{display:grid;gap:5px;margin-top:10px}.schedule button{text-align:left;line-height:1.4;font-size:12px}.schedule span{display:block;opacity:.72;font-size:11px}
+.navstep{display:flex;gap:6px;margin-top:10px}.navstep button{flex:1}
+.tag{display:inline-block;padding:3px 8px;border-radius:999px;background:#e6eee7;font-size:11px;margin:0 4px 5px 0}
+.detail{border-top:1px solid #e1e4dc;padding-top:12px;margin-top:12px}.detail p{font-size:13px}
+.actions{display:grid;gap:8px;margin-top:12px}.note{font-size:12px;color:var(--muted)}
+footer{padding:14px 0;color:var(--muted);font-size:12px}.dot{display:inline-block;width:8px;height:8px;background:#b69a65;border-radius:50%;margin-right:5px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.legend span{font-size:11px;color:var(--muted)}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.scene-wrap{position:relative}
+#hoverTip{position:absolute;left:14px;top:14px;pointer-events:none;background:rgba(255,254,250,.96);border:1px solid rgba(24,58,67,.12);backdrop-filter:blur(8px);border-radius:12px;padding:10px 12px;box-shadow:0 12px 30px rgba(24,58,67,.12);min-width:180px;max-width:240px;opacity:0;transform:translateY(6px);transition:.18s ease;z-index:5}
+#hoverTip.show{opacity:1;transform:translateY(0)}
+#hoverTip strong{display:block;font-size:13px}#hoverTip small{display:block;color:var(--muted)}
+#overlayFade{position:absolute;inset:0;background:radial-gradient(circle at center,rgba(255,255,255,0),rgba(255,255,255,.24) 70%,rgba(24,58,67,.08));opacity:0;pointer-events:none;transition:opacity .4s ease;z-index:2}
+#overlayFade.on{opacity:1}
+.floating-card{position:absolute;right:14px;top:14px;z-index:5;background:rgba(24,58,67,.82);color:#fff;border-radius:14px;padding:12px 14px;max-width:245px;box-shadow:0 16px 30px rgba(24,58,67,.25);backdrop-filter:blur(8px)}
+.floating-card .eyebrow{color:#d6bc87}.floating-card p{margin:0;color:#dce9e4;font-size:12px}.floating-card strong{display:block;font-size:15px;margin:4px 0}
+.metric-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}.metric{background:#f7f7f2;border:1px solid #e0e3dc;border-radius:12px;padding:10px}.metric b{display:block;font-size:18px;color:#285760}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chip{background:#edf3f0;border:1px solid #dde7e1;border-radius:999px;padding:5px 9px;font-size:11px;color:#285760}
+@media(max-width:1100px){.layout{grid-template-columns:200px minmax(0,1fr)}.info{grid-column:1/-1}.info .detail{display:inline-block;vertical-align:top;width:48%;padding-right:15px}.info .actions{display:flex;flex-wrap:wrap}.floating-card{max-width:200px}}
+@media(max-width:680px){main{padding:12px}.layout{display:flex;flex-direction:column}.stage{order:-1}.intro{display:block}.intro p{font-size:12px}.info .detail{width:100%;display:block}.schedule{grid-template-columns:1fr 1fr}.stagehead{padding:10px}canvas{height:380px}header{padding:10px 14px}header small{display:none}.floating-card{position:static;margin:10px 12px 0;background:rgba(24,58,67,.92)}#hoverTip{left:10px;right:10px;min-width:0;max-width:none;width:auto;top:10px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto;transition:none!important}}
+</style>
+</head>
+<body>
+<header><strong>AuditCare.</strong><small>WORKPLACE LAB / 03</small><a href="index.html#care" target="_top">返回 AuditNext ↗</a></header>
+<main>
+  <div class="intro">
+    <div><div class="eyebrow">IMMERSIVE WORKPLACE / DESIGN PROTOTYPE</div><h1>Beyond the Desk.</h1><p>未来审计职场体验空间 · 探索工作环境如何支持人的发展。</p></div>
+    <p><span class="dot"></span>概念设计 / 非真实办公场所</p>
+  </div>
+  <div class="layout">
+    <aside class="panel">
+      <div class="eyebrow">01 / EXPERIENCE</div>
+      <h2>员工的一天</h2>
+      <label for="role">职业角色</label>
+      <select id="role"><option value="junior">初级审计员</option><option value="senior">高级审计员</option><option value="manager">审计经理</option></select>
+      <label for="period">工作情境</label>
+      <select id="period"><option value="normal">正常项目期</option><option value="busy">审计忙季</option><option value="growth">人才培养期</option></select>
+      <div class="eyebrow">DAILY JOURNEY</div>
+      <div id="schedule" class="schedule"></div>
+      <div class="navstep"><button id="prev">← 上一步</button><button id="next">下一步 →</button></div>
+      <p class="note" id="periodNote" style="margin-top:12px"></p>
+      <div class="legend"><span><i style="background:#b88c43"></i>当前角色</span><span><i style="background:#8eb39d"></i>绿植</span><span><i style="background:#8ebcd2"></i>玻璃隔断</span></div>
+    </aside>
+
+    <section class="panel stage">
+      <div class="stagehead">
+        <div><div class="eyebrow">02 / SPATIAL EXPLORER</div><p><strong>三维办公空间</strong></p></div>
+        <div class="controls">
+          <button id="left" aria-label="向左旋转">↶</button><button id="right" aria-label="向右旋转">↷</button><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button>
+          <button id="focusBtn">聚焦当前区</button><button id="tourBtn">漫游</button><button id="top">俯视</button><button id="reset">全景</button>
+        </div>
+      </div>
+      <div class="scene-wrap">
+        <div id="hoverTip"><strong></strong><small></small></div>
+        <div id="overlayFade"></div>
+        <div class="floating-card" id="focusCard">
+          <div class="eyebrow">CURRENT ZONE</div>
+          <strong id="focusTitle">Focus Zone</strong>
+          <p id="focusText">点击区域或时间步骤，查看空间、任务与管理机制的联动。</p>
+        </div>
+        <canvas id="scene" tabindex="0" aria-label="三维办公空间。方向键旋转，点击区域切换，或使用下方区域按钮。"></canvas>
+      </div>
+      <div class="stagefoot">拖动旋转 · 滚轮缩放 · 点击区域探索 · 金色人物表示当前角色 · 玻璃隔断、木地板与家具材质为概念展示<div class="zones" id="zones"></div></div>
+    </section>
+
+    <aside class="panel info" aria-live="polite">
+      <div class="eyebrow">03 / DESIGN RATIONALE</div>
+      <h2 id="zoneName"></h2>
+      <p id="zoneEn" class="note"></p>
+      <div id="tags"></div>
+      <div class="metric-grid">
+        <div class="metric"><span class="eyebrow">LIGHTING</span><b id="lightingMetric">Warm</b><span class="note">灯光氛围</span></div>
+        <div class="metric"><span class="eyebrow">MATERIAL</span><b id="materialMetric">Wood</b><span class="note">主材质</span></div>
+      </div>
+      <div class="detail"><h3>空间设计</h3><p id="description"></p></div>
+      <div class="detail"><h3>当前工作任务</h3><p id="task"></p><h3>人机协同与管理</h3><p id="mechanism"></p></div>
+      <div class="detail"><h3>课堂理论</h3><p id="theory"></p><div class="chip-row" id="principles"></div></div>
+      <div class="actions" id="actions"></div>
+    </aside>
+  </div>
+  <footer>学术依据：INT6140 Lecture 3 社会技术系统视角（第33页）；Lecture 7 健康工作场所四大支柱（第23页）；Lecture 8 组织文化与变革管理。角色、日程、空间均为自主设计的模拟情境，未实施实地验证。空间无工程尺寸或成本估算。</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const Z=[
+ {n:'专注审阅区',en:'Focus Zone',short:'独立核查与专业判断',c:'#7ea79d',rug:'#90b8af',tags:['身体健康','专业自主'],light:'Soft',material:'Wood + Glass',principles:['低干扰','人体工学','原始证据复核'],cam:{yaw:-1.05,pitch:.79,zoom:1.25},desc:'采用木地板、低反光桌面、玻璃隔断与吸音背景，配备双屏工位和人体工学座椅，强调长时间核查任务中的舒适度与专注度。',m:'Human in Control：AI提供风险线索与文档草稿，员工核查原始证据、记录判断依据并保留专业异议。',th:'Lecture 7：人体工学、心理安全与专注空间；Lecture 3：技术与社会子系统联合优化。',link:'hospitalCase',action:'体验专业判断训练'},
+ {n:'智能协作区',en:'Collaboration Hub',short:'团队讨论与远程共同复核',c:'#d3b684',rug:'#dbc89e',tags:['团队归属','跨地域协作'],light:'Balanced',material:'Oak + Glass',principles:['会议协同','远程连接','共享决策'],cam:{yaw:.24,pitch:.74,zoom:1.22},desc:'设置共享会议桌、数字化大屏和半透明玻璃会议界面，通过柔和顶灯与开放视线支持面对面讨论与远程共同复核。',m:'Team Connect：分布式团队共享信息、明确职责，鼓励员工提出不同意见并进行跨岗位讨论。',th:'Lecture 7：社交健康与归属感；Lecture 8：协作型文化；Lecture 9：全球化劳动力。',link:'care',action:'查看人本治理方案'},
+ {n:'导师学习区',en:'Growth Studio',short:'案例训练与双向导师反馈',c:'#89a8b6',rug:'#9eb9c6',tags:['成长机会','职业怀疑'],light:'Cool Neutral',material:'Timber + Screen',principles:['情境学习','人机比较','导师反馈'],cam:{yaw:-2.2,pitch:.86,zoom:1.28},desc:'通过训练桌、演示屏和导师交流桌构成半开放学习空间，配合空间标识与案例板，突出专业训练氛围。',m:'Growth Lab：先独立分析，再识别AI推理缺陷，通过导师反馈积累专业经验。',th:'Lecture 4：数字化与人性化技能；Lecture 7：成长机会；体验式学习（Kolb, 1984）。',link:'hospitalCase',action:'进入 Growth Lab'},
+ {n:'休息恢复区',en:'Recovery Lounge',short:'恢复、交流与节律调节',c:'#a3b781',rug:'#b4c490',tags:['心理健康','工作生活平衡'],light:'Warm Ambient',material:'Fabric + Greenery',principles:['恢复时间','非正式交流','空间舒缓'],cam:{yaw:-.08,pitch:.85,zoom:1.28},desc:'配备植物、地毯、柔软沙发与暖色灯光，以木质与织物材料营造更安静的恢复空间，支持短时恢复与非正式交流。',m:'Work Balance：扣除复核与返工成本后，将部分净时间收益用于员工恢复与学习。',th:'Lecture 7：身体、心理、社交及环境健康；工作生活和谐。',link:'policyTabs',action:'进入 Work Balance'}
+];
+const S={
+ junior:[[0,'核对AI筛查的财务数据'],[1,'参加项目风险讨论'],[2,'独立判断与AI复核训练'],[3,'短时休息与压力恢复'],[0,'完善审计底稿']],
+ senior:[[1,'安排项目任务与风险研判'],[0,'复核重要风险及证据'],[2,'指导初级审计人员'],[3,'休息及非正式交流'],[1,'开展团队工作复盘']],
+ manager:[[1,'协调跨地域审计团队'],[0,'审查重要专业判断'],[1,'配置项目及人员资源'],[2,'评价员工发展需求'],[3,'开展非正式员工交流']]
+};
+const times={normal:['09:00','10:30','13:30','15:30','16:00'],busy:['09:00','11:00','14:00','16:00','16:20'],growth:['09:00','10:00','13:00','15:00','15:30']};
+let zone=0,step=0,role='junior',period='normal';
+let yaw=-.64,pitch=.73,zoom=1,targetYaw=yaw,targetPitch=pitch,targetZoom=zoom;
+let panX=0,panZ=0,targetPanX=0,targetPanZ=0;
+let marker=[-4,-3],destination=marker.slice(),autoTour=false,tourTimer=null,hovered=-1;
+const canvas=$('scene'),ctx=canvas.getContext('2d'); let W=1,H=1,scale=1,hit=[];
+const hoverTip=$('hoverTip'), overlayFade=$('overlayFade');
+
+function schedule(){
+  let list=S[role].map(x=>x.slice());
+  if(period==='growth') list[2]=[2,role==='junior'?'延长案例训练与导师反馈':'组织跨岗位技能交流'];
+  if(period==='busy'){list[3]=[3,'保留必要的短时恢复']; list[4]=[0,'完成必要复核与交付'];}
+  return list;
+}
+function flashOverlay(){overlayFade.classList.add('on'); clearTimeout(flashOverlay.t); flashOverlay.t=setTimeout(()=>overlayFade.classList.remove('on'),340)}
+function setCameraForZone(i,force=false){let c=Z[i].cam; targetYaw=c.yaw; targetPitch=c.pitch; targetZoom=c.zoom; targetPanX=i%2?2:-2; targetPanZ=i<2?-1.5:1.5; if(force){yaw=targetYaw; pitch=targetPitch; zoom=targetZoom; panX=targetPanX;panZ=targetPanZ;draw();}}
+function choose(i,fromStep=false,withCamera=true){
+  zone=i; destination=[i%2?4:-4,i<2?-3:3]; let z=Z[i];
+  $('zoneName').textContent=z.n; $('zoneEn').textContent=z.en; $('tags').innerHTML=z.tags.map(t=>`<span class="tag">${t}</span>`).join('');
+  $('description').textContent=z.desc; $('mechanism').textContent=z.m; $('theory').textContent=z.th;
+  $('task').textContent=fromStep?schedule()[step][1]:'空间探索：'+z.n+'的典型活动。';
+  $('actions').innerHTML=`<a class="action primary" target="_top" href="index.html#${z.link}">${z.action} ↗</a>`;
+  $('lightingMetric').textContent=z.light; $('materialMetric').textContent=z.material; $('principles').innerHTML=z.principles.map(t=>`<span class="chip">${t}</span>`).join('');
+  $('focusTitle').textContent=z.en; $('focusText').textContent=z.short;
+  document.querySelectorAll('#zones button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+  if(withCamera) setCameraForZone(i); flashOverlay(); draw();
+}
+function update(){
+  let a=schedule();
+  $('schedule').innerHTML=a.map((x,i)=>`<button data-step="${i}" aria-pressed="${i===step}"><span>${times[period][i]} · ${Z[x[0]].n}</span>${x[1]}</button>`).join('');
+  $('schedule').querySelectorAll('button').forEach(b=>b.onclick=()=>{step=+b.dataset.step; stopTour(); update()});
+  $('prev').disabled=step===0; $('next').disabled=step===4;
+  $('periodNote').textContent={normal:'协调项目交付、专业学习和恢复。',busy:'优先交付，保留必要复核及恢复资源。',growth:'增加导师指导及案例训练机会。'}[period];
+  choose(a[step][0],true,true);
+}
+$('zones').innerHTML=Z.map((z,i)=>`<button data-zone="${i}">${String(i+1).padStart(2,'0')} · ${z.n}</button>`).join('');
+$('zones').querySelectorAll('button').forEach(b=>b.onclick=()=>{stopTour(); choose(+b.dataset.zone,false,true)});
+$('role').onchange=e=>{role=e.target.value; step=0; stopTour(); update()};
+$('period').onchange=e=>{period=e.target.value; step=0; stopTour(); update()};
+$('prev').onclick=()=>{step=Math.max(0,step-1); stopTour(); update()};
+$('next').onclick=()=>{step=Math.min(4,step+1); stopTour(); update()};
+$('focusBtn').onclick=()=>setCameraForZone(zone,true);
+function stopTour(){autoTour=false;clearInterval(tourTimer);$('tourBtn').textContent='漫游';}
+$('tourBtn').onclick=()=>{
+  autoTour=!autoTour; $('tourBtn').textContent=autoTour?'停止漫游':'漫游';
+  if(autoTour){ clearInterval(tourTimer); tourTimer=setInterval(()=>{step=(step+1)%5; update()},2200);} else clearInterval(tourTimer);
+};
+
+let solids=[], glass=[], shadowPads=[];
+function box(x,z,w,d,h,c,y=0,opts={}){solids.push({x,z,w,d,h,c,y,stroke:opts.stroke||'rgba(44,64,58,.10)',meta:opts})}
+function glassPanel(x,z,w,d,h,y=0){glass.push({x,z,w,d,h,y})}
+function shadow(x,z,w,d,a=.12){shadowPads.push({x,z,w,d,a})}
+function signPillar(x,z,label,bg='#fffdfa',fg='#183a43'){box(x,z,.18,.18,.72,'#74827a',0); box(x,z,.92,.1,.44,bg,.72,{stroke:'rgba(24,58,67,.25)',label,fg})}
+function chair(x,z,c='#496b72'){shadow(x,z,.58,.58,.07); box(x,z,.48,.5,.08,c,.45); box(x,z+.23,.48,.08,.55,c,.49); for(let dx of[-.17,.17])for(let dz of[-.17,.17])box(x+dx,z+dz,.05,.05,.43,'#62716b',0)}
+function desk(x,z){shadow(x,z,1.95,1.08,.09); box(x,z,1.7,.88,.09,'#c9b28c',.76); box(x,z,1.62,.8,.03,'#ddc69d',.86); for(let a of[-.7,.7])box(x+a,z,.1,.7,.76,'#717f78'); box(x-.34,z-.2,.57,.08,.39,'#294b54',.89); box(x+.34,z-.2,.57,.08,.39,'#294b54',.89); box(x,z+.03,.52,.22,.03,'#efefea',.89); box(x,z+.18,.42,.1,.02,'#d7d8d0',.88); box(x,z-.42,.28,.06,.18,'#83633d',.88); chair(x,z+.88)}
+function conferenceTable(x,z){shadow(x,z,4.5,2.3,.11); box(x,z,4.1,1.75,.12,'#bc9a68',.78); box(x,z,4.0,1.68,.03,'#d4b17b',.9); for(let dx of[-1.55,0,1.55])box(x+dx,z,.18,.9,.78,'#6a7770'); for(let sx of[-1.45,0,1.45]){chair(x+sx,z-1.25,'#556f74'); chair(x+sx,z+1.25,'#556f74')}}
+function learningBench(x,z){shadow(x,z,3.85,1.12,.1); box(x,z,3.5,.86,.11,'#c6ac82',.76); for(let dx of[-1.2,0,1.2])box(x+dx,z,.16,.65,.76,'#77867e');}
+function shelving(x,z){shadow(x,z,.86,1.72,.08); box(x,z,.62,1.48,.08,'#d6c3a4',.08); for(let i=0;i<3;i++)box(x,z-.5+i*.5,.66,.36,.44,'#b7c6ad',.1)}
+function plant(x,z){shadow(x,z,.92,.82,.08); box(x,z,.42,.42,.4,'#b39f7d',0); box(x,z,.08,.08,.56,'#677153',.38); box(x,z,.72,.62,.48,'#5f8258',.8); box(x-.16,z+.1,.46,.42,.38,'#86a76d',1.06)}
+function sofa(x,z,w=2.9){shadow(x,z,w+.2,1.08,.1); box(x,z,w,.84,.24,'#becbb4',.12); box(x,z-.34,w,.16,.62,'#90a689',.36); box(x-w/2+.1,z,.18,.84,.42,'#90a689',.28); box(x+w/2-.1,z,.18,.84,.42,'#90a689',.28); for(let i=-1;i<=1;i++)box(x+i*(w/4),z+.02,.62,.56,.13,'#d6dfcf',.37)}
+function roundTable(x,z){shadow(x,z,1.8,1.8,.08); box(x,z,1.55,1.55,.08,'#c7ac80',.48); box(x,z,.18,.18,.48,'#7e8576')}
+function rug(x,z,w,d,c){box(x,z,w,d,.012,c,.01,{stroke:'rgba(0,0,0,0)'})}
+function build(){solids=[]; glass=[]; shadowPads=[];
+ rug(-4,-3,7.0,5.0,'#e0ece6'); rug(4,-3,7.0,5.0,'#f0e5d3'); rug(-4,3,7.0,5.0,'#e0e8ef'); rug(4,3,7.0,5.0,'#e8efdd');
+ for(let x of[-6.2,-3.8])for(let z of[-4.3,-2.25])desk(x,z); glassPanel(-1.15,-3,0.08,4.9,1.9,.02); signPillar(-7.5,-5.2,'FOCUS'); plant(-7.4,-5.0); plant(-1.8,-5.0);
+ conferenceTable(4,-3.35); shadow(4,-5.55,3.95,.34,.08); box(4,-5.55,3.6,.12,1.55,'#2d4f59',.92); box(4,-5.44,3.05,.03,1.12,'#8fb8bf',1.16); glassPanel(1.15,-3,0.08,4.9,1.9,.02); signPillar(6.9,-5.2,'COLLAB'); plant(7.1,-5.0);
+ for(let x of[-6.1,-3.7])desk(x,2.45); learningBench(-4.95,5.0); chair(-6.1,4.1,'#647985'); chair(-3.85,4.1,'#647985'); shadow(-4.5,1.15,4.6,.3,.08); box(-4.5,1.15,4.4,.12,1.45,'#e7ece8',.56); box(-4.5,1.06,4.28,.03,1.08,'#8eb2c8',.86); glassPanel(-1.15,3,0.08,4.9,1.9,.02); signPillar(-7.5,5.2,'GROWTH'); plant(-7.3,5.0);
+ sofa(4,1.9,3.4); sofa(4,5.0,3.4); roundTable(4,3.45); shelving(6.85,3.65); glassPanel(1.15,3,0.08,4.9,1.9,.02); signPillar(6.9,5.2,'RECOVER'); plant(7,1.55); plant(6.95,5.15); plant(1.85,5.15);
+ for(let x of[-4,4]){box(x,-6.0,7.65,.12,.76,'#cbd6d0'); box(x,6.0,7.65,.12,.46,'#becdc2');}
+ for(let z of[-3,3]){box(-8,z,.12,5.78,.62,'#cad6d0'); box(8,z,.12,5.78,.46,'#bfd0c4');}
+}
+build();
+
+function transform(x,y,z){x-=panX;z-=panZ;let a=x*Math.cos(yaw)-z*Math.sin(yaw), b=x*Math.sin(yaw)+z*Math.cos(yaw); return [W/2+a*scale, H/2+(b*Math.sin(pitch)-y*Math.cos(pitch))*scale+16, (b*Math.cos(pitch)+y*Math.sin(pitch))]}
+function shade(c,f){let n=parseInt(c.slice(1),16); return `rgb(${[n>>16,(n>>8)&255,n&255].map(v=>Math.min(255,Math.round(v*f))).join(',')})`}
+function poly(points,color,stroke){ctx.beginPath(); points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.closePath(); ctx.fillStyle=color; ctx.fill(); if(stroke){ctx.strokeStyle=stroke; ctx.lineWidth=1; ctx.stroke();}}
+function faces(o){let {x,z,w,d,h,c,y,stroke,meta}=o; let p=[[x-w/2,y,z-d/2],[x+w/2,y,z-d/2],[x+w/2,y,z+d/2],[x-w/2,y,z+d/2],[x-w/2,y+h,z-d/2],[x+w/2,y+h,z-d/2],[x+w/2,y+h,z+d/2],[x-w/2,y+h,z+d/2]].map(a=>transform(...a)); return [[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7],[4,5,6,7]].map((f,i)=>{let pts=f.map(k=>p[k]); return {pts,depth:pts.reduce((s,a)=>s+a[2],0)/4,c:shade(c,[.78,.92,.82,.88,1.08][i]),stroke,meta}})}
+function drawShadow(p){const pts=[[p.x-p.w/2,0.004,p.z-p.d/2],[p.x+p.w/2,0.004,p.z-p.d/2],[p.x+p.w/2,0.004,p.z+p.d/2],[p.x-p.w/2,0.004,p.z+p.d/2]].map(v=>transform(...v)); poly(pts,`rgba(24,58,67,${p.a})`,null)}
+function drawWoodFloor(){
+  const left=-8.25,right=8.25,top=-6.25,bottom=6.25;
+  for(let x=left,idx=0;x<right;x+=.55,idx++){
+    const pts=[[x,0,top],[Math.min(x+.55,right),0,top],[Math.min(x+.55,right),0,bottom],[x,0,bottom]].map(v=>transform(...v));
+    const base=idx%2? '#d3be97':'#c8b086';
+    poly(pts,base,'rgba(102,84,52,.16)');
+    if(idx%3===0){ const sheen=[[x,0.001,top],[Math.min(x+.12,right),0.001,top],[Math.min(x+.12,right),0.001,bottom],[x,0.001,bottom]].map(v=>transform(...v)); poly(sheen,'rgba(255,245,223,.10)',null); }
+    for(let z=top+.95; z<bottom; z+=1.25){ const seam=[[x,0,z],[Math.min(x+.55,right),0,z],[Math.min(x+.55,right),0,z+.03],[x,0,z+.03]].map(v=>transform(...v)); poly(seam,'rgba(115,85,42,.14)',null); }
+  }
+}
+function drawCeilingGlow(){
+  let g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'rgba(255,255,255,.60)'); g.addColorStop(.45,'rgba(255,255,255,0)'); g.addColorStop(1,'rgba(24,58,67,.08)'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  for(let [x,y,r,a] of [[W*.28,H*.18,120,.20],[W*.5,H*.13,150,.24],[W*.76,H*.22,115,.18]]){let rg=ctx.createRadialGradient(x,y,8,x,y,r); rg.addColorStop(0,`rgba(255,240,209,${a})`); rg.addColorStop(1,'rgba(255,240,209,0)'); ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();}
+}
+function drawGlass(panel){let {x,z,w,d,h,y}=panel; let p=[[x-w/2,y,z-d/2],[x+w/2,y,z-d/2],[x+w/2,y,z+d/2],[x-w/2,y,z+d/2],[x-w/2,y+h,z-d/2],[x+w/2,y+h,z-d/2],[x+w/2,y+h,z+d/2],[x-w/2,y+h,z+d/2]].map(a=>transform(...a)); let top=[p[4],p[5],p[6],p[7]], side1=[p[0],p[1],p[5],p[4]], side2=[p[1],p[2],p[6],p[5]], side3=[p[2],p[3],p[7],p[6]], side4=[p[3],p[0],p[4],p[7]]; [side1,side2,side3,side4,top].forEach((pts,i)=>poly(pts,['rgba(153,197,213,.14)','rgba(138,186,205,.18)','rgba(123,176,198,.12)','rgba(160,208,222,.16)','rgba(214,241,250,.20)'][i],'rgba(116,160,180,.38)')); let gleam=[[x-w/2+.01,y+h*.7,z-d/2],[x-w/2+.05,y+h*.72,z-d/2],[x-w/2+.05,y+h*.72,z+d/2],[x-w/2+.01,y+h*.7,z+d/2]].map(a=>transform(...a)); poly(gleam,'rgba(255,255,255,.20)',null)}
+function drawSign(face){ if(!face.meta || !face.meta.label) return; let pts=face.pts; let cx=pts.reduce((s,p)=>s+p[0],0)/4, cy=pts.reduce((s,p)=>s+p[1],0)/4; ctx.fillStyle=face.meta.fg||'#183a43'; ctx.font='700 9px system-ui'; ctx.textAlign='center'; ctx.fillText(face.meta.label,cx,cy+3); }
+function drawPerson(){
+  const x=marker[0], z=marker[1];
+  const parts=[
+    {x,z,w:.22,d:.22,h:.52,c:'#c7a264',y:.32},{x,z,w:.26,d:.18,h:.36,c:'#f0d6ad',y:.84},
+    {x:x-.12,z:z+.02,w:.07,d:.07,h:.34,c:'#79552f',y:0},{x:x+.12,z:z+.02,w:.07,d:.07,h:.34,c:'#79552f',y:0},
+    {x:x-.15,z:z-.02,w:.06,d:.06,h:.32,c:'#d9b778',y:.52},{x:x+.15,z:z-.02,w:.06,d:.06,h:.32,c:'#d9b778',y:.52}
+  ];
+  drawShadow({x,z,w:.5,d:.42,a:.12});
+  parts.flatMap(faces).sort((a,b)=>a.depth-b.depth).forEach(f=>poly(f.pts,f.c,'rgba(44,64,58,.10)'));
+  let q=transform(x,1.35,z); let rg=ctx.createRadialGradient(q[0],q[1]-2,0,q[0],q[1]-2,12); rg.addColorStop(0,'rgba(255,238,202,.48)'); rg.addColorStop(1,'rgba(255,238,202,0)'); ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(q[0],q[1]-2,12,0,Math.PI*2); ctx.fill();
+}
+function drawLabels(){
+  for(let i=0;i<4;i++){
+    let p=transform(i%2?4:-4,.12,i<2?-0.88:5.7); let text=Z[i].n; ctx.font='600 12px system-ui'; let tw=ctx.measureText(text).width+18; ctx.fillStyle=i===zone?'#183a43':'rgba(255,254,250,.93)'; ctx.beginPath(); ctx.roundRect(p[0]-tw/2,p[1]-10,tw,22,6); ctx.fill(); ctx.strokeStyle=i===zone?'rgba(24,58,67,.12)':'rgba(24,58,67,.18)'; ctx.stroke(); ctx.fillStyle=i===zone?'#fff':'#183a43'; ctx.textAlign='center'; ctx.fillText(text,p[0],p[1]+5);
+    let tag=transform(i%2?6.15:-6.1,.04,i<2?-5.25:5.25); ctx.fillStyle='rgba(24,58,67,.76)'; ctx.beginPath(); ctx.roundRect(tag[0]-34,tag[1]-8,68,16,4); ctx.fill(); ctx.fillStyle='#f8f5ee'; ctx.font='700 8px system-ui'; ctx.fillText(['FOCUS','COLLAB','GROWTH','RECOVER'][i],tag[0],tag[1]+3);
+  }
+}
+function draw(){
+  ctx.clearRect(0,0,W,H); scale=Math.min(W/22,H/17)*zoom;
+  let bg=ctx.createLinearGradient(0,0,0,H); bg.addColorStop(0,'#eef1ea'); bg.addColorStop(1,'#d7e0d5'); ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+  drawWoodFloor(); hit=[];
+  for(let i=0;i<4;i++){ const cx=i%2?4:-4, cz=i<2?-3:3; const p=[[cx-3.85,0.012,cz-2.85],[cx+3.85,0.012,cz-2.85],[cx+3.85,0.012,cz+2.85],[cx-3.85,0.012,cz+2.85]].map(v=>transform(...v)); hit.push(p); poly(p, i===zone? shade(Z[i].rug,1.02): shade(Z[i].rug,1.12), 'rgba(125,145,137,.14)'); }
+  shadowPads.forEach(drawShadow);
+  let all=solids.flatMap(faces).sort((a,b)=>a.depth-b.depth); all.forEach(f=>poly(f.pts,f.c,f.stroke)); all.forEach(drawSign);
+  glass.forEach(drawGlass); drawPerson(); drawLabels(); drawCeilingGlow();
+}
+function resize(){let r=canvas.getBoundingClientRect(); W=r.width; H=r.height; let dpr=Math.min(devicePixelRatio||1,2); canvas.width=W*dpr; canvas.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); draw();}
+new ResizeObserver(resize).observe(canvas);
+function animate(){
+  // camera easing
+  panX+=(targetPanX-panX)*.12;panZ+=(targetPanZ-panZ)*.12; yaw += (targetYaw-yaw)*.12; pitch += (targetPitch-pitch)*.12; zoom += (targetZoom-zoom)*.12;
+  let dx=destination[0]-marker[0], dz=destination[1]-marker[1]; if(Math.abs(dx)+Math.abs(dz)>.02){let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches; marker[0]+=dx*(reduced?1:.08); marker[1]+=dz*(reduced?1:.08);} draw(); requestAnimationFrame(animate)
+}
+function rotate(a,b=0){targetYaw+=a; targetPitch=Math.max(.25,Math.min(1.57,targetPitch+b));}
+function magnify(a){targetZoom=Math.max(.68,Math.min(1.9,targetZoom+a));}
+$('left').onclick=()=>rotate(-.25); $('right').onclick=()=>rotate(.25); $('minus').onclick=()=>magnify(-.15); $('plus').onclick=()=>magnify(.15); $('top').onclick=()=>{targetPitch=1.57; targetYaw=0;targetPanX=targetPanZ=0;targetZoom=1}; $('reset').onclick=()=>{targetYaw=-.64; targetPitch=.73; targetZoom=1;targetPanX=targetPanZ=0};
+let drag=null; canvas.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,m:0}; canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{
+  const r=canvas.getBoundingClientRect(), mx=e.clientX-r.left, my=e.clientY-r.top;
+  let hitIndex=hit.findIndex(p=>inside(mx,my,p));
+  if(hitIndex!==hovered){hovered=hitIndex; if(hitIndex>=0){hoverTip.classList.add('show'); hoverTip.querySelector('strong').textContent=Z[hitIndex].n; hoverTip.querySelector('small').textContent=Z[hitIndex].short;} else hoverTip.classList.remove('show');}
+  if(!drag) return; let dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.m+=Math.abs(dx)+Math.abs(dy); drag.x=e.clientX; drag.y=e.clientY; rotate(dx*.008,dy*.005);
+};
+function inside(x,y,p){let b=false; for(let i=0,j=p.length-1;i<p.length;j=i++){if((p[i][1]>y)!=(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0]) b=!b} return b}
+canvas.onpointerup=e=>{if(drag&&drag.m<8){let r=canvas.getBoundingClientRect(); let i=hit.findIndex(p=>inside(e.clientX-r.left,e.clientY-r.top,p)); if(i>=0){autoTour=false; clearInterval(tourTimer); $('tourBtn').textContent='漫游'; choose(i,false,true)}} drag=null};
+canvas.onpointerleave=()=>hoverTip.classList.remove('show'); canvas.onpointercancel=()=>{drag=null; hoverTip.classList.remove('show')};
+canvas.addEventListener('wheel',e=>{e.preventDefault(); magnify(-Math.sign(e.deltaY)*.08)},{passive:false});
+canvas.onkeydown=e=>{let k={ArrowLeft:()=>rotate(-.2),ArrowRight:()=>rotate(.2),ArrowUp:()=>rotate(0,.15),ArrowDown:()=>rotate(0,-.15),'+':()=>magnify(.1),'-':()=>magnify(-.1)}[e.key]; if(k){e.preventDefault(); k()}};
+update(); targetYaw=-.64;targetPitch=.73;targetZoom=1;targetPanX=targetPanZ=0; resize(); animate();
+</script>
+</body></html>
